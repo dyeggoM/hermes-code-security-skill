@@ -1,3 +1,21 @@
+## v0.4.3 — access control by replay
+
+Taken from how an autonomous pentest engine settles the classes reading is worst at. Nothing in it
+is specific to that engine or to a stack.
+
+- **The authorization matrix** (`references/authz-matrix.md` in the scanner): hold one request still
+  and vary the identity — anonymous, owner, same-role other owner, privileged — compare status, body
+  and whose row returns. A finding needs the two outcomes side by side; "the endpoint has no
+  `[Authorize]`" is a lead, not evidence. Covers what makes the replay valid (fully onboarded
+  identities, the whole credential jar, a throwaway resource, one variable) and what it cannot prove
+  (rate limits, timing, out-of-band effects, token lifetime).
+- **Auth-surface dimensions** with their `N/A` condition: login baseline, bypass, session identity
+  and fixation, logout invalidation, token identity/expiry, refresh rotation, password reset, MFA,
+  registration, failed-login limit, cookie controls. Infer from the routes the app exposes and
+  disposition each as `tested` or `N/A` — silence is neither.
+- **Proof class**, in the validator: a differential is proof; a timing, callback or a test that
+  asserts the response instead of the row is a signal to reopen as `testing`.
+
 # Changelog
 
 ## v0.4.2 — the remediator learns from a live round

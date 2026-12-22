@@ -1,7 +1,7 @@
 ---
 name: hermes-security-scanner
 description: Scout audit targets by reachability, then analyse each one and record evidence-backed candidates.
-version: 0.4.2
+version: 0.4.3
 author: Hermes Agent
 license: MIT
 metadata:
@@ -58,6 +58,8 @@ An external checklist — a competitor survey, a compliance matrix, a vendor's h
 - **Mark the rows that are decisions, not defects.** A stricter `Referrer-Policy` than the checklist requests, or a `frame-ancestors` value that blocks a future embedding, is the owner's call: put it under a short "pending decision" list with the consequence spelled out.
 
 The mechanics behind those rows — edge headers and their two inheritance traps, the CSP hash recipe, `security.txt`, the data-export endpoint, certificate-check arithmetic — are in `references/web-hardening.md`.
+
+Access control is settled by replay, not by reading: hold one request still and vary the identity (anonymous, owner, same-role other owner, privileged) before trusting any guard. The matrix, the auth-surface dimensions that must not be silently skipped, and what the differential cannot prove are in `references/authz-matrix.md`.
 
 ## Analyst — one target at a time
 For each open target, read that code and the call chain in and out of it, state the threat model (entry point → principal → asset), then look for defects: input validation, authentication, authorization/IDOR, injection, unsafe deserialization, secrets, traversal, SSRF, logging and exception leakage, dependency and configuration risk, trust boundaries, and any security gate keyed to the literal environment name (`app_env == "production"`) instead of a `production_like` predicate — that gate fails open on the staging box wired to real providers, which is the deployment that gets probed. Keep a target under ~3,000 lines; split it with a second `target-add` when it is bigger. Consult `hermes-code-inventory` rather than re-reading files. When the target list is long, batch it into runs of 6-8 targets ordered by reachability and ask for a per-target status line plus the open targets at the end: one run over a dozen targets in a 30k-line service buys breadth and no depth, and a run that hits its budget mid-target must report the target it stopped on.
