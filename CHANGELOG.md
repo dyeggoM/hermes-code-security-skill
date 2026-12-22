@@ -1,3 +1,17 @@
+## v0.4.5 — hand the run number; status is a summary
+
+Pulled from the copy the orchestrator was using: two lessons from a run that stalled on a mismatch
+between the scan run and the marks.
+
+- **Hand the run number to whoever audits, not just the path list.** `scan --mode incremental`
+  answers `{"run": N, "paths": [...]}`; the brief names N and asks for `target-add` / `finding` /
+  `target-close` on it, `scope-reviewed --run N --all --actor <auditor>`, and a re-run verdict on
+  every finding in `fixed_pending_verification`. Without N the marks land on another run and
+  `status` keeps answering `BLOCKED — no integration review recorded` with `unreviewed_scope_count` > 0.
+- **`status` is a summary, not the finding.** Its JSON lists id, path, symbol, severity, status and
+  target_id only; `description` and `evidence` live in `.security/security.db` (table `findings`).
+  Read them with `sqlite3` to triage, and reproduce the claim in the interpreter before routing it.
+
 ## v0.4.4 — the input inventory and the three gates
 
 Method ideas from the `codeaudit` skill in BaaRai/ARTEX (AGPL-3.0); text written fresh, none copied.

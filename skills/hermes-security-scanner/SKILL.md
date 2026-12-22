@@ -1,7 +1,7 @@
 ---
 name: hermes-security-scanner
 description: Scout audit targets by reachability, then analyse each one and record evidence-backed candidates.
-version: 0.4.4
+version: 0.4.5
 author: Hermes Agent
 license: MIT
 metadata:
@@ -89,6 +89,10 @@ python3 $SM --repo . target-close T-XXXXXXXX \
 
 ## Order of work, and what invalidates it
 `scan` → scout targets → analyst findings → close targets → remediator reproduces and fixes → independent validator. `scan` supersedes the previous run's unreviewed entries, invalidates the recorded review (keyed to the scope digest and the source hashes) and reopens findings whose file changed, so run it once the edits for the task are done, not while files are still changing. An open target blocks `review --status passed` exactly like an unreviewed file does.
+
+**Hand the run number to whoever audits, not just the path list.** `scan --mode incremental` answers `{"run": N, "paths": [...]}`. The brief that dispatches the auditor names N and asks for `target-add` / `finding` / `target-close` on it, `scope-reviewed --run N --all --actor <auditor>`, and a verdict on every finding still in `fixed_pending_verification`: re-run the reproduction recorded in its evidence and say closed or open. Without the number the marks land on another run and `status` keeps answering `BLOCKED — no integration review recorded` with `unreviewed_scope_count` > 0.
+
+**`status` is a summary, not the finding.** Its JSON lists each finding as id, path, symbol, severity, status and target_id only. `description` and `evidence` live in `.security/security.db` (table `findings`); read them with `sqlite3` to triage and to write the fix brief, and reproduce the claim yourself in the interpreter before routing it — one probe line printing the same result is what turns a candidate into a fix.
 
 ### Ledger transitions, and who moves them
 `needs_validation` → `confirmed` → `in_remediation` → `fixed_pending_verification` → `verified_fixed` → `integration_verified`. The chain is enforced, so knowing which link belongs to whom keeps a round from stalling with a dozen findings nobody can close:
