@@ -1,7 +1,7 @@
 ---
 name: hermes-security-validator
 description: Independent final security review that re-runs the reproductions and gates the release.
-version: 0.4.4
+version: 0.4.5
 author: Hermes Agent
 license: MIT
 metadata:
