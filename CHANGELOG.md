@@ -1,3 +1,28 @@
+## v0.4.4 — the input inventory and the three gates
+
+Method ideas from the `codeaudit` skill in BaaRai/ARTEX (AGPL-3.0); text written fresh, none copied.
+Generic security methodology, no stack or product assumptions.
+
+- **`references/code-audit.md` (scanner).** Partition by user-controllable input, not by file:
+  routes, headers, cookies, bodies, queues, callbacks, CLI and env read at request time. Record the
+  handler `file:line`; every input ends with a disposition (traced, tested safe, eliminated with a
+  citation). Build the shared defense catalog (middleware, auth wrappers, sanitizers, ORM bases)
+  before reading any partition — a reader of one module cannot know a defense exists elsewhere.
+- **Three gates, all required:** reachable in production (a route registration is not reachability),
+  attacker-controlled data reaches the sink (every writer checked), new capability for the attacker.
+  Failing one is a hardening note; naming prose ("by design", "sanitized downstream") satisfies none.
+- **Forward hunt:** never stop at an abstraction boundary — fork every branch; audit every
+  parameter at each outbound call site (a scoping parameter dropped, defaulted or replaced by a
+  wildcard is an authorization candidate); exhaust paths; follow through stores (second-order) and
+  responses; transitive caller search to exhaustion; read the sink's source before confirming.
+- **Verify and sweep:** eliminations cite the `file:line` of the defense; don't merge candidates
+  for different entry points or privileges; a sink is cleared only when all call sites are checked;
+  grep the corpus for the confirmed pattern; cross-check that every candidate appears exactly once.
+  Zero findings is valid with a coverage statement.
+- **Proof basis:** an unexecuted static trace is labelled `static-analysis-unexecuted`, marked
+  potential, never confirmed.
+- Validator: eliminations carry a citation; zero findings needs the coverage statement.
+
 ## v0.4.3 — access control by replay
 
 Taken from how an autonomous pentest engine settles the classes reading is worst at. Nothing in it
