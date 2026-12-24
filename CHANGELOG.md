@@ -1,3 +1,30 @@
+## v0.4.6 — the cost of a sweep, and the chain from reopened
+
+Pulled from the orchestrator's installed copies after a repo-wide comment sweep.
+
+- **A full-repo scope does not fit one run — plan the passes.** `scan --mode full` returns ~200 paths
+  for a 40k-line service; one budgeted auditor run re-verifies the reopened findings and marks only
+  a fraction of the scope (measured 45 of 219) before reporting the rest pending. After each pass
+  read `unreviewed_scope_count` from `status`, list the pending paths with
+  `sqlite3 .security/security.db "select path from scope where run_id=N and status='pending'"`, and
+  dispatch the next pass with that list and the same N. `scope-reviewed --all` only for paths
+  actually read.
+- **A repo-wide mechanical edit reopens the whole ledger.** A comment/docstring sweep or a formatter
+  rewrites most files, so every finding whose file changed flips back to `reopened` and
+  `scan --mode full` reports the tree as unreviewed. Budget two passes: re-verify the reopened set
+  first, then scope review in batches. Findings that only lost comments verify as still fixed — cite
+  the reproduction, not the line.
+- **A `reopened` finding cannot jump straight to `verified_fixed`.** The chain is enforced from
+  `reopened` too: `reopened → in_remediation → fixed_pending_verification → verified_fixed`. Re-run
+  the recorded reproduction relocated by **symbol** (a sweep shifts line numbers).
+- **Walk the chain one adjacent link at a time; keep colons out of shell packing.** `transition`
+  accepts only the next state; do not pack `<id>:<status>:<note>` into a colon-delimited token (a
+  note with a colon splits there). `status.unresolved_count` also counts `accepted_risk` — read
+  `select status, count(*) from findings group by status` before calling the ledger open work.
+- **Remediator:** a gate keyed to the literal `app_env == "production"` has a mirror in every module
+  repeating the literal (`grep -rn '== "production"'`); a word-list classifier is an open set, so
+  after adding a term probe its neighbouring slang.
+
 ## v0.4.5 — hand the run number; status is a summary
 
 Pulled from the copy the orchestrator was using: two lessons from a run that stalled on a mismatch

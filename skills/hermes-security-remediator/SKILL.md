@@ -1,7 +1,7 @@
 ---
 name: hermes-security-remediator
 description: Reproduce security candidates before confirming them, then fix the confirmed ones with regression tests.
-version: 0.4.5
+version: 0.4.6
 author: Hermes Agent
 license: MIT
 metadata:
@@ -26,7 +26,7 @@ python3 $SM --repo . transition SEC-XXXXXXXX \
 - Cannot drive it inside the budget → leave it `needs_validation` and say what is missing. Two honest attempts with no progress is the stop rule: record what was tried and move on.
 
 ## Fix the confirmed ones
-`$SM` is the security matrix CLI that the scanner already set (`SM="${HERMES_SECURITY_TOOLS:-$HOME/.hermes/security-tools}/security_matrix.py"`); set it the same way if you started the session here. Record `in_remediation`, implement the smallest safe fix, and add a regression test that fails before the fix and passes after it. Run the project's own commands, read from its manifest rather than guessed: `dotnet build` + `dotnet test <csproj>` for .NET, `pytest -q <path>::<test>` + `ruff check` + `mypy` (if configured) for Python, whatever `scripts.test` declares in `package.json` for a JS/TS app. Then look for siblings: grep for the same pattern elsewhere in the target before closing — one patched sink is how the variant survives. Keep the diff to the concern; a security change bundled with a refactor cannot be verified.
+`$SM` is the security matrix CLI that the scanner already set (`SM="${HERMES_SECURITY_TOOLS:-$HOME/.hermes/security-tools}/security_matrix.py"`); set it the same way if you started the session here. Record `in_remediation`, implement the smallest safe fix, and add a regression test that fails before the fix and passes after it. Run the project's own commands, read from its manifest rather than guessed: `dotnet build` + `dotnet test <csproj>` for .NET, `pytest -q <path>::<test>` + `ruff check` + `mypy` (if configured) for Python, whatever `scripts.test` declares in `package.json` for a JS/TS app. Then look for siblings: grep for the same pattern elsewhere in the target before closing — one patched sink is how the variant survives. A gate keyed to the literal `app_env == "production"` rather than the shared `production_like` predicate has a mirror in every module that repeats the literal (`grep -rn '== "production"' app/`); a word-list classifier is an open set, so after adding a term probe its neighbouring slang — the list leaks by family, not by word. Keep the diff to the concern; a security change bundled with a refactor cannot be verified.
 
 ```bash
 python3 $SM --repo . transition SEC-XXXXXXXX \
