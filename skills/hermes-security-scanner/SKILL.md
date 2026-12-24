@@ -1,7 +1,7 @@
 ---
 name: hermes-security-scanner
 description: Scout audit targets by reachability, then analyse each one and record evidence-backed candidates.
-version: 0.4.5
+version: 0.4.6
 author: Hermes Agent
 license: MIT
 metadata:
@@ -92,6 +92,15 @@ python3 $SM --repo . target-close T-XXXXXXXX \
 
 **Hand the run number to whoever audits, not just the path list.** `scan --mode incremental` answers `{"run": N, "paths": [...]}`. The brief that dispatches the auditor names N and asks for `target-add` / `finding` / `target-close` on it, `scope-reviewed --run N --all --actor <auditor>`, and a verdict on every finding still in `fixed_pending_verification`: re-run the reproduction recorded in its evidence and say closed or open. Without the number the marks land on another run and `status` keeps answering `BLOCKED — no integration review recorded` with `unreviewed_scope_count` > 0.
 
+**A full-repo scope does not fit one run — plan the passes.** `scan --mode full` returns ~200 paths for a 40k-line service; one budgeted auditor run re-verifies the reopened findings and marks only a fraction of the scope (measured 45 of 219) before reporting the rest as pending. After each pass read `unreviewed_scope_count` from `status`, list what is left with `sqlite3 .security/security.db "select path from scope where run_id=N and status='pending'"`, and dispatch the next pass with that list and the same N. Mark `scope-reviewed --all` only for paths actually read; a pending path is cheaper to leave open than to sign blind.
+
+**A repo-wide mechanical edit reopens the whole ledger and turns the scope into the repo.** A
+comment/docstring sweep or a formatter rewrites most files, so every finding whose file changed flips
+back to `reopened` and `scan --mode full` reports the whole tree as unreviewed. Budget two passes:
+first the re-verification of the reopened set (reproduce each finding, walk its transition chain,
+close it), then the scope review of the ~200 paths in batches. Findings that only lost comments verify
+as still fixed — cite the reproduction, not the line.
+
 **`status` is a summary, not the finding.** Its JSON lists each finding as id, path, symbol, severity, status and target_id only. `description` and `evidence` live in `.security/security.db` (table `findings`); read them with `sqlite3` to triage and to write the fix brief, and reproduce the claim yourself in the interpreter before routing it — one probe line printing the same result is what turns a candidate into a fix.
 
 ### Ledger transitions, and who moves them
@@ -102,6 +111,22 @@ python3 $SM --repo . target-close T-XXXXXXXX \
 - `in_remediation` when the fix is assigned; `fixed_pending_verification` when the change is *in the tree and verified by you*, not when someone reports it.
 - `verified_fixed` and `integration_verified` belong to the independent validator and the `review` command; `transition` refuses `integration_verified` on purpose.
 - A finding whose file changed since verification reopens by itself. Re-read it before re-reporting.
+  **A `reopened` finding cannot jump straight to `verified_fixed`**: the chain is enforced from
+  `reopened` too (`reopened → in_remediation → fixed_pending_verification → verified_fixed`), so walk
+  the three transitions in a loop — a mass sweep reopens dozens at once and each needs the whole
+  chain. Re-run the finding's recorded reproduction, relocated by **symbol** (a sweep shifts line
+  numbers), and put the command output in the note.
+- **Walk the chain one adjacent link at a time, and keep colons out of the shell packing.**
+  `transition` accepts only the next state in the chain: jumping `needs_validation` straight to
+  `verified_fixed` answers `ERROR: Invalid transition`, so step it in a loop
+  (`for st in confirmed in_remediation fixed_pending_verification verified_fixed; do python3 $SM
+  --repo . transition <ID> --status $st --actor <auditor> --note "…"; done`; each success prints
+  `<id> <status>`). Do not pack `<id>:<status>:<note>` into one colon-delimited shell token for the
+  loop — a note that carries a colon is split there and the truncated tail becomes the note. Actor
+  and note land in the `events` table; `.security/` is gitignored, so transitions never dirty the
+  tree. `status.unresolved_count` also counts `accepted_risk` (it stays at the accepted-risk count
+  after every finding is terminal): read `select status, count(*) from findings group by status`
+  before calling the ledger open work.
 - A partial fix goes to `fixed_pending_verification` with the missing piece named in the note. `false_positive` is for a finding the code disproves (cite the line), `accepted_risk` for a trade the owner made — neither is a place to park work half-done, and `accepted_risk` keeps `review --status passed` refused exactly like an unresolved finding. Collect the lows that are really owner decisions into one list and put it in front of them early: discovering at the end that the gate cannot go green costs the round.
 
 Group candidates by root cause before routing fixes, not by finding id: several gates that fail open for the same predicate are one brief, one test file and one changelog line, and splitting them by id buys four rounds of the same edit.
