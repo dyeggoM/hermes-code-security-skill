@@ -1,3 +1,9 @@
+## v0.4.7 — repository hygiene: credits, license pointer, short descriptions
+
+- README: Credits section (ARTEX, xalgorix, OpenAI's scout/analyst paper, hermes-agent) and License.
+- Descriptions under the 60-char line across the three skills; `platforms` declared.
+- Version 0.4.7 across the skills and the CLI.
+
 ## v0.4.6 — the cost of a sweep, and the chain from reopened
 
 Pulled from the orchestrator's installed copies after a repo-wide comment sweep.

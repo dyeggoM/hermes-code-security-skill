@@ -145,6 +145,19 @@ agents run the scanner after each task.
 The CHANGELOG records what each release fixed and why, including the defects found by running the tool
 on real repositories.
 
+## Credits
+
+Standing on work from these projects:
+
+- [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) (AGPL-3.0) — the `codeaudit` methodology ideas
+  behind `references/code-audit.md` (three gates, input inventory, forward hunt, coverage
+  statement). Written fresh; no text copied.
+- [xalgorix/xalgorix](https://github.com/xalgorix/xalgorix) (Apache-2.0) — the authorization replay
+  matrix, auth-surface dimensions and proof classes behind `references/authz-matrix.md`.
+- OpenAI, *A Thousand Fewer Paths to Root* — the scout/analyst split (audit ~7% of the code).
+- [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) — the `SKILL.md` format
+  and conventions each skill follows.
+
 ## License
 
 MIT — see [`LICENSE`](LICENSE). Copyright (c) 2023 Juan Diego Morales del Corral. Each skill directory

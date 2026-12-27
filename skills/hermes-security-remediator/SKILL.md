@@ -1,9 +1,10 @@
 ---
 name: hermes-security-remediator
-description: Reproduce security candidates before confirming them, then fix the confirmed ones with regression tests.
-version: 0.4.6
+description: Confirm, fix and verify security candidates with tests.
+version: 0.4.7
 author: Hermes Agent
 license: MIT
+platforms: [linux, macos, windows]
 metadata:
   hermes:
     category: software-development
